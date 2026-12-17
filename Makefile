@@ -45,3 +45,11 @@ catalog:
 	uv run coordo add file data/seed/ident_sites.zip --package catalog/seed
 	uv run coordo add file data/seed/reboisement_id.zip --package catalog/seed
 	uv run coordo add file data/seed/sensib_communautaire.zip --package catalog/seed
+
+carto-camp:
+	# Carto-Campement
+	uv run coordo add file data/carto-campement/campements.zip --package catalog/carto-campement --geom camp_locat
+	uv run coordo add file data/carto-campement/carto-campement_rapports.xlsx --package catalog/carto-campement
+	uv run --project coordo-py python scripts/normalize_carto_campement_fields.py --package catalog/carto-campement
+	
+	uv run coordo add foreignkey campements rapports_passage lat lat lon lon --package catalog/carto-campement
