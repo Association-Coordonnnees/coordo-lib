@@ -37,3 +37,12 @@ DecimalSep = Annotated[
     str | None,
     typer.Option("--decimal-separator", "-d", help="Decimal separator for the file"),
 ]
+
+Geom = Annotated[
+    str | None,
+    typer.Option(
+        "--geom",
+        "-g",
+        help="Name of the geometry column (if not provided, no geometry will be created)",
+    )
+]

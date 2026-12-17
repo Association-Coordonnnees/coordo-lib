@@ -20,8 +20,9 @@ class CSVFileLoader(FileLoader):
         path: Path | str,
         sep: str = ",",
         decimal_sep: str = ".",
+        geom: str | None = None
     ):
-        super().__init__(package, path)
+        super().__init__(package, path, geom)
         if len(sep) > 1:
             raise ValueError("Separator must be a single character")
         if len(decimal_sep) > 1:

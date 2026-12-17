@@ -8,7 +8,7 @@ from typing import ClassVar
 import pandas as pd
 
 from ..datapackage import Field, Resource, Schema
-from ..datapackage.db_helpers import pandas_type_to_dp_type
+from ..datapackage.db_helpers import pandas_type_to_dp_type, prepare_geo_columns
 from .file_loader import FileLoader
 
 logger = logging.getLogger(__name__)
@@ -27,8 +27,10 @@ class ExcelFileLoader(FileLoader):
     ]
     _ACCEPTS_TARGET_RESOURCES: ClassVar[bool] = False
 
-    def __init__(self, package: Path, path: Path):
-        super().__init__(package, path)
+    def __init__(
+        self, package: Path, path: Path, geom: str | None = None
+    ):
+        super().__init__(package, path, geom)
 
     def parse_input(self):
         """
@@ -46,14 +48,19 @@ class ExcelFileLoader(FileLoader):
             sheet_df.columns = [col.replace(".", "_") for col in sheet_df.columns]
             # parse schema from the SQL query result
             for name, dtype in sheet_df.dtypes.items():
-                type = pandas_type_to_dp_type(dtype)
-                schema.add_field(Field(name=name, **type))
-                if dtype == "object":
+                field_type = (
+                    {"type": "geojson"}
+                    if self.geom and name in self.geom
+                    else pandas_type_to_dp_type(dtype)
+                )
+                schema.add_field(Field(name=name, **field_type))
+                if dtype == "object" and not (self.geom and name in self.geom):
                     # convert object column to string in the df to avoid problems when saving to parquet later.
                     sheet_df[name] = sheet_df[name].astype(str)
 
             # creating a new resource
             resource = Resource.create(path.stem, schema)
+            sheet_df = prepare_geo_columns(resource, sheet_df, self.geom)
             # writing the data parsed from the file to the raw staging directory as a parquet file
             self.dataframes[resource.name] = sheet_df
             self.resources.append(resource)

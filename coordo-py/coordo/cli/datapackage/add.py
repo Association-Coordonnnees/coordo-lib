@@ -9,7 +9,7 @@ from coordo.loaders import (
     get_file_loader,
 )
 
-from .annotations import DecimalSep, FilePath, Package, Sep, XlsData, XlsForm
+from .annotations import DecimalSep, FilePath, Geom, Package, Sep, XlsData, XlsForm
 from .results import ensure_success
 
 app = typer.Typer()
@@ -26,11 +26,14 @@ def file(
     package: Package,
     sep: Sep = None,
     decimal_sep: DecimalSep = None,
+    geom: Geom = None,
 ):
     """
     Add a file to a datapackage.
     """
-    ensure_success(get_file_loader(package, path, sep=sep, decimal_sep=decimal_sep).add())
+    ensure_success(
+        get_file_loader(package, path, sep=sep, decimal_sep=decimal_sep, geom=geom).add()
+    )
 
 
 @app.command()
