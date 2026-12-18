@@ -9,9 +9,9 @@ import pandas as pd
 
 from ..datapackage import Field, Resource, Schema
 from ..datapackage.db_helpers import (
-    convert_df_to_geodf,
+    duckdb_geometry_crs,
     duckdb_type_to_dp_type,
-    find_geo_cols,
+    prepare_geo_columns,
     prepare_path,
 )
 from ..sql.helpers import load_conn
@@ -25,11 +25,14 @@ class FileLoader(Loader):
 
     resource: Resource
 
-    def __init__(self, package: Path | str, path: Path | str):
+    def __init__(
+        self, package: Path | str, path: Path | str, geom: str | None = None
+    ):
         super().__init__(package)
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(f"File not found: {self.path}")
+        self.geom = geom
 
     def get_sql_query(self, path: Path) -> str:
         """
@@ -53,16 +56,28 @@ class FileLoader(Loader):
 
             # parse schema from the SQL query result
             for name, type in zip(rel.columns, rel.types):
-                schema.add_field(Field(name=name, **duckdb_type_to_dp_type(type)))
+                field_type = (
+                    {"type": "geojson"}
+                    if self.geom and name in self.geom
+                    else duckdb_type_to_dp_type(type)
+                )
+                schema.add_field(Field(name=name, **field_type))
 
             # creating a new resource
             resource = Resource.create(path.stem, schema)
             # parsing data from the file
             df = rel.to_df()
-            geo_cols = find_geo_cols(resource, df)
-            print(geo_cols)
-            if geo_cols:
-                df = convert_df_to_geodf(df, geo_cols)
+            source_crs_by_column = {
+                name: duckdb_geometry_crs(column_type)
+                for name, column_type in zip(rel.columns, rel.types)
+                if column_type.id == "geometry"
+            }
+            df = prepare_geo_columns(
+                resource,
+                df,
+                self.geom,
+                source_crs_by_column=source_crs_by_column,
+            )
 
         return resource, df
 

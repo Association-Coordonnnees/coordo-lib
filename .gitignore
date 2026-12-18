@@ -1,6 +1,7 @@
 uv.lock
 .DS_Store
 catalog/
+.data/
 data/
 .vscode/
 *.bak
