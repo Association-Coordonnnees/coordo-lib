@@ -1,6 +1,6 @@
 # Copyright COORDONNÉES 2025, 2026
 # SPDX-License-Identifier: MPL-2.0
-
+import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Literal
@@ -14,6 +14,16 @@ from .maplibre_style_spec_v8 import GeoJSONSource, Layer
 
 def _local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
+
+
+def _read_geojson(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    for feature_id, feature in enumerate(data["features"]):
+        feature["id"] = feature_id
+
+    return data
 
 
 def _read_kml(path: Path) -> dict[str, Any]:
@@ -63,9 +73,7 @@ def _read_kml(path: Path) -> dict[str, Any]:
             None,
         )
         if point is None:
-            raise ValueError(
-                f"Only KML Point placemarks are supported (in {path})"
-            )
+            raise ValueError(f"Only KML Point placemarks are supported (in {path})")
 
         coordinate_text = next(
             (
@@ -100,22 +108,28 @@ def _read_kml(path: Path) -> dict[str, Any]:
     return {"type": "FeatureCollection", "features": features}
 
 
-class KMLLayer(BaseLayerModel):
+class GeoDataLayer(BaseLayerModel):
     model_config = ConfigDict(extra="allow")
 
-    type: Literal["kml"]
+    type: Literal["geodata"]
     path: str
     layerType: str = "circle"
     popup: Popup | None = None
 
     def get_data(self, *, base_path: Path | None, filter=None):
         if filter is not None:
-            raise NotImplementedError("Filtering KML layers is not supported")
+            raise NotImplementedError("Filtering GeoData layers is not supported")
 
         path = Path(self.path)
         if not path.is_absolute() and base_path is not None:
             path = base_path / path
-        return _read_kml(path)
+
+        if path.suffix.lower() == ".kml":
+            return _read_kml(path)
+        elif path.suffix.lower() == ".geojson":
+            return _read_geojson(path)
+        else:
+            raise ValueError(f"Unsupported GeoData file format: {path.suffix.lower()}")
 
     def to_maplibre(self, base_path: Path | None):
         source: GeoJSONSource = {

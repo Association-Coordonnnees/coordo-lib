@@ -12,19 +12,36 @@ For development or to quickly test the library
 
 Install
 --------------------
-```
+```bash
 uv sync
 make build
 ```
 
+Build the catalog
+---------------------
+```bash
+make catalog
+```
+
 Serve a config file
 ---------------------
-```
+```bash
 uv run coordo serve configs/example_config.json
 ```
 
-Data comes from data.gouv.fr and shows video cameras location : https://www.data.gouv.fr/api/1/datasets/r/73b97c76-0f79-451b-9576-ccc61af7dfcf
-
+The config file defines 8 layers of 4 types:
+- [XyzServices](https://xyzservices.readthedocs.io/en/stable/introduction.html) for raster tiles:
+    - Satellite layer
+    - OpenstreetMap layer
+- [OpenMapTiles](https://openmaptiles.org/docs/schema/) for vector tiles:
+    - Villages
+    - Towns
+    - Boundaries
+- [KML/GeoJson](https://doc.esri.com/fr/arcgis-enterprise/latest/share/kml.html) for geographic data:
+    - Video cameras in ïle-de-France
+    - French Academy Rectorats
+- [Datapackage](#datapackages) for custom geospatial business data:
+    - Remarkable trees in ïle-de-France
 
 ## Python API
 

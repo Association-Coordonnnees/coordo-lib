@@ -41,12 +41,25 @@
     },
     {
       "id": "cameras",
-      "type": "kml",
+      "type": "geodata",
        "path": "../data/2018-11-15-export-cameras-pvpp.kml",
       "layerType": "circle",
       "paint": {
         "circle-radius": 5,
         "circle-color": "#d73027"
+      },
+      "popup": {
+        "trigger": "click"
+      }
+    },
+    {
+      "id": "rectorats",
+      "type": "geodata",
+       "path": "../data/rectorats-d-academies-fr.geojson",
+      "layerType": "circle",
+      "paint": {
+        "circle-radius": 5,
+        "circle-color": "#fe8200"
       },
       "popup": {
         "trigger": "click"

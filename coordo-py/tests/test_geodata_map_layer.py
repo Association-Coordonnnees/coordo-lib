@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from coordo.map import Map
 
 
@@ -64,6 +63,43 @@ def test_kml_layer_adds_feature_collection_to_maplibre_style(tmp_path):
         "trigger": "click",
         "html": None,
     }
+
+
+def test_geojson_layer_adds_incremental_feature_ids(tmp_path):
+    geojson_path = tmp_path / "regions.geojson"
+    geojson_path.write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {"type": "Feature", "geometry": None, "properties": {}},
+                    {"type": "Feature", "geometry": None, "properties": {}},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_path = tmp_path / "config.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "layers": [
+                    {
+                        "id": "regions",
+                        "type": "geodata",
+                        "path": geojson_path.name,
+                    }
+                ],
+                "controls": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    style = Map.from_file(config_path).get_maplibre_style()
+
+    features = style["sources"]["regions"]["data"]["features"]
+    assert [feature["id"] for feature in features] == [0, 1]
 
 
 def test_kml_layer_rejects_non_point_placemarks(tmp_path):
