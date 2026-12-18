@@ -274,12 +274,11 @@ make build
 Import data into catalog
 
 ```bash
-AWS_ACCESS_KEY_ID=<access_key_id> AWS_SECRET_ACCESS_KEY=<secret_access_key> aws s3 sync s3://coordonnees-upload ./data --delete --endpoint-url https://s3.fr-par.scw.cloud --region fr-par
 make catalog
 ```
 
 Serve a config file
 
 ```
-uv run coordo serve configs/all4trees_config.json
+uv run coordo serve configs/carto-campement_config.json
 ```
