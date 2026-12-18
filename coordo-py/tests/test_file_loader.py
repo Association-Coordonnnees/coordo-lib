@@ -29,7 +29,7 @@ def test_parse_lat_lon_rejects_non_string_values():
 def test_prepare_geo_columns_parses_coordinate_pairs():
     df = pd.DataFrame({"camp_locat": ["48.8, 2.3", "48.9 2.4"]})
 
-    geodf = prepare_geo_columns(None, df, ["camp_locat"])
+    geodf = prepare_geo_columns(None, df, "camp_locat")
 
     assert geodf.geometry.name == "camp_locat"
     assert list(geodf.geometry.x) == pytest.approx([2.3, 2.4])
@@ -42,7 +42,7 @@ def test_excel_loader_uses_selected_coordinate_column(tmp_path):
         xlsx_path, index=False
     )
     loader = ExcelFileLoader(
-        tmp_path / "package", xlsx_path, geom=["camp_locat"]
+        tmp_path / "package", xlsx_path, geom="camp_locat"
     )
 
     loader.parse_input()
