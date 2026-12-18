@@ -10,12 +10,14 @@ from pydantic import BaseModel, Discriminator
 from pygeofilter.parsers.cql2_json import parse as parse_cql2
 
 from .datapackage import DataPackageLayer
+from .kml import KMLLayer
 from .maplibre_style_spec_v8 import Layer, Source, Style
 from .openmaptiles import OpenMapTilesLayer
 from .xyzservices import XYZServicesLayer
 
 LayerModel = Annotated[
-    DataPackageLayer | OpenMapTilesLayer | XYZServicesLayer, Discriminator("type")
+    DataPackageLayer | KMLLayer | OpenMapTilesLayer | XYZServicesLayer,
+    Discriminator("type"),
 ]
 
 

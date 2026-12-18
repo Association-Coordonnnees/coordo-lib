@@ -10,3 +10,4 @@ catalog:
 	uv run --project coordo-py python scripts/normalize_carto_campement_fields.py --package catalog/carto-campement
 	
 	uv run coordo add foreignkey campements rapports_passage lat lat lon lon --package catalog/carto-campement
+	uv run coordo add 

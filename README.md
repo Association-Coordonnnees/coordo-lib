@@ -1,16 +1,34 @@
 # Coordonnées
 
-# Repo structure
-
 This package aims at greatly simplifying the manipulation and transformation of geospatial data and the creation of interactive [map]s from data sources. It is based on 2 inter-dependent modules that are made to work together :
 
 The **js** folder contains the Javascript part of the project, it is basically a wrapper around MapLibre, which offers a simplified API for JS developers and add some fonctionalities (popups, hovering, events).
 
 The **python** folder contains the Python part of the project, it is capable of parsing a config format (TODO: define the JSON schema of the config) and automatically pulling data from sources and generating an augmented MapLibre Style Spec file, which can be used by the Javascript module.
 
-# Python API
+## Quickrun with CLI
 
-## Datapackages
+For development or to quickly test the library
+
+Install
+--------------------
+```
+uv sync
+make build
+```
+
+Serve a config file
+---------------------
+```
+uv run coordo serve configs/cameras_config.json
+```
+
+Data comes from data.gouv.fr and shows video cameras location : https://www.data.gouv.fr/api/1/datasets/r/73b97c76-0f79-451b-9576-ccc61af7dfcf
+
+
+## Python API
+
+### Datapackages
 
 A Datapackage is composed of resources, which are the equivalent of tables in standard relational databases.
 Each resource is stored as a `.parquet` file in the Datapackage. Resources can be linked with one another using foreign keys.
@@ -38,9 +56,9 @@ As of now, the following types of input data can be used to populate a `coordo` 
 - Excel files
 - CSV / TSV files (or any file containing data separated by a character)
 
-## Usage
+### Usage
 
-### Resources
+#### Resources
 
 Add a new resource and populate it with parsed data:
 
@@ -79,7 +97,7 @@ Delete all data in a resource (but keep its schema and foreign keys):
 coordo delete resource <name of resource> --package <path/to/datapackage>
 ```
 
-### Foreign keys
+#### Foreign keys
 
 Add new foreign keys from one resource to another one:
 
@@ -93,9 +111,9 @@ The command to remove it:
 coordo remove foreignkey <source resource><target resource> --package <path/to/datapackage>
 ```
 
-### Examples
+#### Examples
 
-#### Kobotoolbox
+##### Kobotoolbox
 
 > [!NOTE]
 > For Kobotoolbox, a supplementary argument `--form <path/to/form (Excel file)>` **must be provided when adding / removing resources** and can be optionally supplied when updating data.
@@ -123,7 +141,7 @@ kb.append()
 kb.replace()
 ```
 
-#### File (Excel / character-separated)
+##### File (Excel / character-separated)
 
 To add / remove / append / replace a new Datapackage resource with data from a single file, you can use the command line:
 
@@ -147,7 +165,7 @@ file_loader.append()
 file_loader.replace()
 ```
 
-#### Remove resource / delete resource data using the API
+##### Remove resource / delete resource data using the API
 
 ```py
 from pathlib import Path
@@ -163,7 +181,7 @@ Loader.delete_data_from_resource(package, resource_name)
 Loader.remove_one_resource(package, resource_name)
 ```
 
-#### Foreign keys
+##### Foreign keys
 
 ```bash
 coordo add file file1.csv --package catalog/mydatapackage
@@ -188,7 +206,7 @@ Loader.add_foreign_key(package, source_field, target_field)
 Loader.remove_foreign_key(package, source_field, target_field)
 ```
 
-## Map server
+### Map server
 
 You can integrate coordo into any Python web framework.
 
@@ -202,7 +220,7 @@ map = Map.from_file(config_file)
 
 Then simply use the .handle_request(path, method, data) to integrate it in your server. Here are some examples :
 
-### Flask
+#### Flask
 
 ```py
 from flask import Flask, request, jsonify
@@ -221,7 +239,7 @@ def maps(subpath: str):
     )
 ```
 
-### Django
+#### Django
 
 ```py
 # views.py
@@ -244,7 +262,7 @@ urlpatterns = [
 ]
 ```
 
-# Install from other projects
+## Install from other projects
 
 This repo is still in very early stage so it is not yet published on registries, but you can still install the Python and Javascript packages with the following commands for testing
 
@@ -258,27 +276,4 @@ Javascript
 
 ```
 npm install git+https://github.com/dataforgoodfr/Coordonnees.git
-```
-
-# CLI
-
-For development or to quickly test the library
-
-Install
-
-```
-uv sync
-make build
-```
-
-Import data into catalog
-
-```bash
-make catalog
-```
-
-Serve a config file
-
-```
-uv run coordo serve configs/carto-campement_config.json
 ```

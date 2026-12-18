@@ -1,8 +1,10 @@
 uv.lock
 .DS_Store
 catalog/
-.data/
-data/
+data/seed
+data/carto-campement
+data/all4trees
+.data
 .vscode/
 *.bak
 notebooks/
