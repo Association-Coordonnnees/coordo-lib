@@ -31,7 +31,7 @@ def test_kml_layer_adds_feature_collection_to_maplibre_style(tmp_path):
                 "layers": [
                     {
                         "id": "cameras",
-                        "type": "kml",
+                        "type": "geodata",
                         "path": kml_path.name,
                         "popup": {"trigger": "click"},
                         "paint": {"circle-color": "#ff0000"},
@@ -116,7 +116,7 @@ def test_kml_layer_rejects_non_point_placemarks(tmp_path):
     config_path.write_text(
         json.dumps(
             {
-                "layers": [{"id": "line", "type": "kml", "path": kml_path.name}],
+                "layers": [{"id": "line", "type": "geodata", "path": kml_path.name}],
                 "controls": [],
             }
         ),
