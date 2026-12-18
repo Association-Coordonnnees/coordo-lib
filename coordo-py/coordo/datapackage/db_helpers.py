@@ -127,8 +127,6 @@ def convert_df_to_geodf(df, geo_cols, source_crs: str | None = None):
     Convert any additional geo columns into WKB strings so parquet export can succeed.
     """
     for col in geo_cols[1:]:
-        print(f"Converting {col} to WKB for parquet export")
-        print(df[col].head(10))
         df[col] = df[col].apply(
             lambda geom: (
                 geom.wkb
@@ -142,8 +140,6 @@ def convert_df_to_geodf(df, geo_cols, source_crs: str | None = None):
         )
 
     active_geometry = geo_cols[0]
-    print("BEFORE TRANSFORMATION")
-    print(df[active_geometry].head(10))
     df[active_geometry] = df[active_geometry].apply(
         lambda geom: (
             from_wkb(bytes(geom))
@@ -151,8 +147,6 @@ def convert_df_to_geodf(df, geo_cols, source_crs: str | None = None):
             else geom
         )
     )
-    print("AFTER TRANSFORMATION")
-    print(df[active_geometry].head(10))
 
     geodf = gpd.GeoDataFrame(
         df,
