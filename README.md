@@ -20,7 +20,7 @@ make build
 Serve a config file
 ---------------------
 ```
-uv run coordo serve configs/cameras_config.json
+uv run coordo serve configs/example_config.json
 ```
 
 Data comes from data.gouv.fr and shows video cameras location : https://www.data.gouv.fr/api/1/datasets/r/73b97c76-0f79-451b-9576-ccc61af7dfcf

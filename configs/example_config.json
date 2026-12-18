@@ -6,6 +6,11 @@
       "provider": "Esri.WorldImagery"
     },
     {
+      "id": "openstreetmap",
+      "type": "xyzservices",
+      "provider": "OpenStreetMap.France"
+    },
+    {
       "id": "villages",
       "type": "openmaptiles",
       "layer": "place",
@@ -43,6 +48,23 @@
         "circle-radius": 5,
         "circle-color": "#d73027"
       },
+      "popup": {
+        "trigger": "click"
+      }
+    },
+    {
+      "id": "arbres",
+      "type": "datapackage",
+      "path": "../catalog/arbres",
+      "resource": "arbres_remarquables",
+      "layerType": "circle",
+      "columns": {
+        "geom": "geom_x_y",
+        "id": "id",
+        "nom": "nom",
+        "commentaire": "com",
+        "date_saisie": "date_sais"
+    },
       "popup": {
         "trigger": "click"
       }
