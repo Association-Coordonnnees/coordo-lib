@@ -39,7 +39,7 @@ The config file defines 8 layers of 4 types:
     - Boundaries
 - [KML/GeoJson](https://doc.esri.com/fr/arcgis-enterprise/latest/share/kml.html) for geographic data:
     - Video cameras in ïle-de-France
-    - French Academy Rectorats
+    - Lyon's weather stations
 - [Datapackage](#datapackages) for custom geospatial business data:
     - Remarkable trees in ïle-de-France
 

@@ -53,9 +53,9 @@
       }
     },
     {
-      "id": "rectorats",
+      "id": "meteo",
       "type": "geodata",
-       "path": "../data/rectorats-d-academies-fr.geojson",
+       "path": "https://data.grandlyon.com/geoserver/cms---meteo-france/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=cms---meteo-france:meteofrance.climatologie_station&outputFormat=application/json&SRSNAME=EPSG:4326",
       "layerType": "circle",
       "paint": {
         "circle-radius": 5,

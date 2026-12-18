@@ -4,7 +4,7 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Literal
-
+from urllib.parse import urlsplit
 from pydantic import ConfigDict
 
 from .base import BaseLayerModel
@@ -107,6 +107,14 @@ def _read_kml(path: Path) -> dict[str, Any]:
 
     return {"type": "FeatureCollection", "features": features}
 
+def is_url(path: str | Path) -> bool:
+    """
+    Check if the given path is a URL.
+    """
+    if isinstance(path, Path):
+        return False
+    scheme = urlsplit(path).scheme
+    return scheme in ("http", "https", "ftp")
 
 class GeoDataLayer(BaseLayerModel):
     model_config = ConfigDict(extra="allow")
@@ -119,6 +127,9 @@ class GeoDataLayer(BaseLayerModel):
     def get_data(self, *, base_path: Path | None, filter=None):
         if filter is not None:
             raise NotImplementedError("Filtering GeoData layers is not supported")
+
+        if is_url(self.path):
+            return self.path #GeoJsonSource supports URLs directly.
 
         path = Path(self.path)
         if not path.is_absolute() and base_path is not None:
